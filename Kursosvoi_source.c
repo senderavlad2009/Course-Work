@@ -68,32 +68,35 @@ double add_in_mas(pF f, double* mas, int len_mas);
 
 /*
 * считает 10 значений функции от начального x с шагом h (ПЗ 2 пункт 1б)
-* f - передаваемая функция, xmin - начальное значение, h - шаг, results - указывает на начало массива 
-* возвращает 1 
+* f - передаваемая функция, xmin - начальное значение, h - шаг, results - указывает на начало массива
+* возвращает 1
 */
-double xmin_h(pF f, double xmin, double h, double *results);
+double xmin_h(pF f, double xmin, double h, double* results);
 
+/* находит в заданном массиве самую длинную непрерывную возрастающую последовательность 
+* mas - указатель на начало массива, len_mas - длина этого массива, mas_res - укзатель на начало массива с результатми
+* возвращает 1
+*/
 int pz3(double* mas, int len_mas, int* mas_res);
 
 int main()
 {
 	setlocale(LC_ALL, "RUS");
-	//что бы каждая генерация случайных чисел отличалась друг от друга
+
 	int stime;
 	long ltime;
+
+	// получение текущего календарного времени
 	ltime = time(NULL);
+	//приведение его к типу int
 	stime = (unsigned)ltime / 2;
 
 	// выбор для первого switch (выбирается с чем поработать), выбор для второго switch (выбирается что конкретно сделать)
 	// и выбор функции
 	int choice_first, choice_second, choice_func;
 
-	//массив заданного набора значениц аргумента x (ПЗ 2 пункт 1а)
-
 	// массив в который будут записаны 10 значений функции от начального x с шагом h (ПЗ 2 пункт 1б)
 	double results[10];
-
-
 
 	//аргумент для функций F1 и F2, начальное и конечное значение интервала, шаг для табулирования функций
 	double x, xn, xk, h;
@@ -101,6 +104,7 @@ int main()
 	// тип интервала для табулирования функций
 	int type_int;
 
+	// длина массива аргументов функции. Используется в ПЗ 2
 	int len_ptr;
 
 	printf("Здравствуйте! Это программа анализа функций. Она позволяет вычислять значения,");
@@ -114,7 +118,7 @@ int main()
 		printf("0. Ни с чем, завершить работу программы\n");
 		scanf("%d", &choice_first);
 		int choice_curr = choice_first;
-		if (choice_curr != 0) {
+		if (choice_curr != 0 && (choice_curr == 1 || choice_curr == 2 || choice_curr == 3 || choice_curr == 4)) {
 			do {
 				switch (choice_first) {
 				case 1: {
@@ -124,77 +128,90 @@ int main()
 					printf("3. Вычислить 10 первых значений функции от заданного x с шагом h (ПЗ 2 пункт б) \n");
 					printf("4. Вычислить значения функции для произвольных аргументов (ПЗ 2 пункт в)\n");
 					scanf("%d", &choice_second);
-
-					printf("Какую функцию использовать?\n");
-					printf("1. F1(x)\n");
-					printf("2. F2(x)\n");
-					scanf("%d", &choice_func);
-					switch (choice_second) {
-					case 1: {
-						printf("Введите x:\n");
-						scanf("%lf", &x);
-						choice_func == 1 ? printf("%lf\n", F1(x)) : printf("%lf\n", F2(x));
-						break;
-					}
-					case 2: {
-						double x;
-						printf("Сколько значений x вы хотите ввести?\n");
-						scanf("%d", &len_ptr);
-						// указатель на начало выделяемой памяти
-						double* ptr = malloc(len_ptr * sizeof(double));
-						
-						//продолжаем если удается выделить память
-						if (ptr != NULL) {
-							for (int i = 0; i < len_ptr; i++) {
-								printf("x%d = ", i);
-								scanf("%lf", &x);
-								ptr[i] = x;
+					if (choice_second != 1 && choice_second != 2 && choice_second != 3 && choice_second != 4) printf("Неизвестный номер!\n");
+					else {
+						printf("Какую функцию использовать?\n");
+						printf("1. F1(x)\n");
+						printf("2. F2(x)\n");
+						scanf("%d", &choice_func);
+						if (choice_func != 1 && choice_func != 2) printf("Неизвестный номер!\n");
+						else {
+							switch (choice_second) {
+							case 1: {
+								printf("Введите x:\n");
+								if (scanf("%lf", &x) != 1) printf("Введено неверное x!\n");
+								else {
+									choice_func == 1 ? printf("%lf\n", F1(x)) : printf("%lf\n", F2(x));
+									break;
+								}
 							}
-						}	
+							case 2: {
+								double x;
+								printf("Сколько значений x вы хотите ввести?\n");
+								scanf("%d", &len_ptr);
 
-						choice_func == 1 ? add_in_mas(F1, ptr, len_ptr) : add_in_mas(F2, ptr, len_ptr);
-						for (int i = 0; i < len_ptr; i++) {
-							printf("f(x%d) = %lf\n", i, ptr[i]);
-						}
-						free(ptr);
-						ptr = NULL;
+								// указатель на начало выделяемой памяти
+								double* ptr = malloc(len_ptr * sizeof(double));
 
-						break;
-					}
-					case 3: {
-						printf("Введите начальное значение x и шаг:\n");
-						scanf("%lf%lf", &xn, &h);
-						choice_func == 1 ? xmin_h(F1, xn, h, results) : xmin_h(F2, xn, h, results);
-						for (int i = 0; i < 10; i++, xn += h) {
-							printf("f(%lf) = %lf\n", xn, results[i]);
-						}
-						break;
-					}
-					case 4: {
-						srand(stime);
-						printf("Для скольки случайных значений x рассчиать значения функции?\n");
-						scanf("%d", &len_ptr);
-						printf("Введите начало и конец интервала, на котором лежат значения x:\n");
-						scanf("%lf%lf", &xn, &xk);
+								//продолжаем если удается выделить память
+								if (ptr != NULL) {
+									for (int i = 0; i < len_ptr; i++) {
+										printf("x%d = ", i);
+										scanf("%lf", &x);
+										ptr[i] = x;
+									}
+								}
 
-						double *ptr = malloc(len_ptr * sizeof(double));
+								choice_func == 1 ? add_in_mas(F1, ptr, len_ptr) : add_in_mas(F2, ptr, len_ptr);
+								for (int i = 0; i < len_ptr; i++) {
+									printf("f(x%d) = %lf\n", i, ptr[i]);
+								}
+								free(ptr);
+								ptr = NULL;
 
-						if (ptr != NULL) {
-							for (int i = 0; i < len_ptr; i++ ) {
-								ptr[i] = xn + 1.f * (xk - xn) * rand() / RAND_MAX;
+								break;
 							}
-							choice_func == 1 ? add_in_mas(F1, ptr, len_ptr) : add_in_mas(F2, ptr, len_ptr);
-							for (int i = 0; i < len_ptr; i++) {
-								printf("x%d = ", i);
-								printf("%lf\n", ptr[i]);
+							case 3: {
+								printf("Введите начальное значение x и шаг:\n");
+								scanf("%lf%lf", &xn, &h);
+								if (h < 0) printf("Шаг должен быть больше нуля!\n\n");
+								else {
+									choice_func == 1 ? xmin_h(F1, xn, h, results) : xmin_h(F2, xn, h, results);
+									for (int i = 0; i < 10; i++, xn += h) {
+										printf("f(%lf) = %lf\n", xn, results[i]);
+									}
+								}
+								break;
+							}
+							case 4: {
+								srand(stime);
+								printf("Для скольки случайных значений x рассчитать значения функции?\n");
+								scanf("%d", &len_ptr);
+								printf("Введите начало и конец интервала, на котором лежат значения x:\n");
+								scanf("%lf%lf", &xn, &xk);
+								if (len_ptr < 0 || xn > xk) printf("Количество x должно быть положительным и начальное x должно быть меньше конечного!\n\n");
+								else {
+									double* ptr = malloc(len_ptr * sizeof(double));
+
+									if (ptr != NULL) {
+										for (int i = 0; i < len_ptr; i++) {
+											ptr[i] = xn + 1.f * (xk - xn) * rand() / RAND_MAX;
+										}
+										choice_func == 1 ? add_in_mas(F1, ptr, len_ptr) : add_in_mas(F2, ptr, len_ptr);
+										for (int i = 0; i < len_ptr; i++) {
+											printf("x%d = ", i);
+											printf("%lf\n", ptr[i]);
+										}
+									}
+									free(ptr);
+									ptr = NULL;
+								}
+								break;
+							}
 							}
 						}
-
-						free(ptr);
 						break;
-					}
-					}
-					break;
+					}	
 				}
 				case 2: {
 					printf("Выберите действие:\n");
@@ -211,14 +228,21 @@ int main()
 
 					printf("Введите начальное, конечное значения x и шаг:\n");
 					scanf("%lf %lf %lf", &xn, &xk, &h);
-					switch (choice_second) {
-					case 1:
-						tab_F(F1, xn, xk, type_int, h);
-						break;
-					case 2:
-						tab_F(F2, xn, xk, type_int, h);
-						break;
+
+					if ((choice_second != 2 && choice_second != 2) || (type_int != 1 && type_int != 2 && type_int != 3 && type_int != 4) || (xn > xk) || (h < 0)) {
+						printf("Выбраны неверные номера действия и типа интервала, или начальное значение x меньше конечного и шаг меньше нуля!\n\n");
 					}
+					else {
+						switch (choice_second) {
+						case 1:
+							tab_F(F1, xn, xk, type_int, h);
+							break;
+						case 2:
+							tab_F(F2, xn, xk, type_int, h);
+							break;
+						}
+					}
+					
 					break;
 				}
 				case 3: {
@@ -228,13 +252,18 @@ int main()
 					scanf("%d", &choice_func);
 					printf("Введите начало и конец промежутка, на котором будет отображена функция:\n");
 					scanf("%lf %lf", &xn, &xk);
-					switch (choice_func) {
-					case 1:
-						plot(F1, xn, xk);
-						break;
-					case 2:
-						plot(F2, xn, xk);
-						break;
+					if ((choice_func != 1 && choice_func != 2) || (xn > xk)) {
+						printf("Выбран неверный номер действия или начальное значение x больше конечного!\n\n");
+					}
+					else {
+						switch (choice_func) {
+						case 1:
+							plot(F1, xn, xk);
+							break;
+						case 2:
+							plot(F2, xn, xk);
+							break;
+						}
 					}
 					break;
 				}
@@ -257,7 +286,7 @@ int main()
 							int mas_res[2];
 							pz3(ptr, len_ptr, mas_res);
 							printf("Длина самого длинного непрерывного участка равна %d\n", mas_res[0]);
-							printf("Индекс начала того участка равен %d\n", mas_res[1]);
+							printf("Индекс начала этого участка равен %d\n", mas_res[1]);
 						}
 						free(ptr);
 						ptr = NULL;
@@ -270,7 +299,8 @@ int main()
 				printf("Хотите поработать с чем-то другим? (1 - да, 0 - нет)\n");
 				scanf("%d", &choice_curr);
 			} while (choice_curr == 0);
-		} 
+		} else printf("Неизвестный номер меню!\n\n");
+
 	} while (choice_first != 0);
 	return 0;
 }
@@ -318,7 +348,7 @@ void tab_F(pF f, double xn, double xk, int type_int, double h) {
 			if (k != xn) printf("%lf | %lf\n", xn, f(xn));
 		}
 	}
-	
+
 	else {
 		for (xn; xn <= xk; xn = xn + h) printf("%lf | %lf\n", xn, f(xn));
 	}
@@ -337,7 +367,7 @@ void plot(pF f, double x0, double x1)
 	// на widtn точек существует width - 1 помежутков
 	hx = (x1 - x0) / (width - 1); //шаг по оси x
 	//нахождение значений y для каждой точки x. Определение масштаба по оси y  
-	for (i = 0, x = x0;i < width; ++i, x += hx) {
+	for (i = 0, x = x0; i < width; ++i, x += hx) {
 		y[i] = f(x);
 		if (y[i] < y0) y0 = y[i];
 		if (y[i] > y1) y1 = y[i];
@@ -368,14 +398,14 @@ void plot(pF f, double x0, double x1)
 	}
 
 	//положение графика
-	for (i = 0;i < width; ++i) {
+	for (i = 0; i < width; ++i) {
 		j = (int)((y1 - y[i]) / hy + 0.5);
 		screen[i][j] = '*';
 	}
 
 	//отрисовка графика и осей
-	for (j = 0;j < height; ++j) {
-		for (i = 0;i < width; ++i)  putchar(screen[i][j]);
+	for (j = 0; j < height; ++j) {
+		for (i = 0; i < width; ++i)  putchar(screen[i][j]);
 		putchar('\n');
 	}
 
@@ -389,7 +419,7 @@ double add_in_mas(pF f, double* mas, int len_mas) {
 	return i;
 }
 
-double xmin_h(pF f, double xmin, double h, double *results) {
+double xmin_h(pF f, double xmin, double h, double* results) {
 	int i = 0;
 	for (i; i < 10; i++, xmin += h) {
 		results[i] = f(xmin);
@@ -397,8 +427,8 @@ double xmin_h(pF f, double xmin, double h, double *results) {
 	return i;
 }
 
-int pz3(double* mas, int len_mas, int *mas_res) {
-	
+int pz3(double* mas, int len_mas, int* mas_res) {
+
 	int long_len = 1;
 	int curr_len = 1;
 	int long_indx = 0;
@@ -406,7 +436,7 @@ int pz3(double* mas, int len_mas, int *mas_res) {
 
 	for (int i = 1; i < len_mas; i++) {
 		if (mas[i] > mas[i - 1]) {
-			curr_len ++;
+			curr_len++;
 		}
 
 
@@ -429,5 +459,4 @@ int pz3(double* mas, int len_mas, int *mas_res) {
 
 	return 1;
 }
-
 
